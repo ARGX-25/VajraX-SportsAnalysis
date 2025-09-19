@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.vajrax"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.vajrax"
@@ -59,4 +59,6 @@ dependencies {
     implementation (libs.retrofit)
     implementation (libs.converter.gson)
     implementation (libs.okhttp)
+    implementation(libs.androidx.navigation.compose)
+
 }

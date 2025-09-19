@@ -4,13 +4,13 @@ import com.example.vajrax.models.InsightsResponse
 import com.example.vajrax.models.MetricsResponse
 import com.example.vajrax.models.PromptRequest
 import com.example.vajrax.models.UploadResponse
-import okhttp3.MultipartBody
 import okhttp3.ResponseBody
+import java.io.File
 
-class VajraXRepository {
+class VajraXRepository(api1: VajraXApi) {
     private val api = RetrofitClient.api
 
-    suspend fun uploadVideo(video: MultipartBody.Part): UploadResponse? {
+    suspend fun uploadVideo(video: File): UploadResponse? {
         return try {
             val response = api.uploadVideo(video)
             if (response.isSuccessful) {
