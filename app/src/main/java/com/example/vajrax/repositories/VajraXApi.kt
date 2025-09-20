@@ -1,6 +1,7 @@
 package com.example.vajrax.repositories
 
 import com.example.vajrax.models.*
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -10,7 +11,7 @@ interface VajraXApi {
     @Multipart
     @POST("/analyze")
     suspend fun uploadVideo(
-        @Part video: File //Make sure the key matches (Video)
+        @Part video: MultipartBody.Part //Make sure the key matches (Video)
     ): Response<UploadResponse>
 
     @GET("/metrics/{sessionId}")

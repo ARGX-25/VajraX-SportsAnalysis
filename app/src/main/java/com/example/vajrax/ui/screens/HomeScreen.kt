@@ -1,5 +1,9 @@
 package com.example.vajrax.ui.screens
 
+import android.net.Uri
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -12,12 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.example.vajrax.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.example.vajrax.data.SportsData
 import com.example.vajrax.ui.theme.Black
 import com.example.vajrax.ui.theme.BlueDark
@@ -28,11 +35,14 @@ import com.example.vajrax.ui.theme.GradientGreen
 import com.example.vajrax.ui.theme.GrayDark
 import com.example.vajrax.ui.theme.GreenPrimary
 import com.example.vajrax.ui.theme.White
+import com.example.vajrax.viewmodel.VajraXViewModel
+import java.io.File
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    navController: NavController,
     onStartAnalysis: (String) -> Unit,
     onHistoryClick: () -> Unit,
     onDashboardClick: () -> Unit,
@@ -42,6 +52,32 @@ fun HomeScreen(
     var selectedRole by remember { mutableStateOf("Select Role") }
     var selectedPractice by remember { mutableStateOf("Select Practice") }
     var selectedExercise by remember { mutableStateOf("Select Exercise") }
+
+    val context = LocalContext.current
+    val viewModel: VajraXViewModel = viewModel()
+
+    val pickVideoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            // Copy the picked file into cache so backend can read it
+            val input = context.contentResolver.openInputStream(it)
+            val file = File(context.cacheDir, "picked_video.mp4")
+            input?.use { inputStream ->
+                file.outputStream().use { outputStream -> inputStream.copyTo(outputStream) }
+            }
+
+            // Use your existing function
+            viewModel.uploadAndAnalyze(file)
+
+            // Store URI for preview
+            viewModel.setPreviewUri(it)
+
+            // Go to analysis
+            navController.navigate("analysis")
+        }
+    }
+
 
     Scaffold(
         topBar = {
@@ -132,6 +168,69 @@ fun HomeScreen(
                     }
                 }
 
+
+                // Fitness Card
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(start = 36.dp, end = 36.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = BlueDark),
+                        elevation = CardDefaults.cardElevation(8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text("Fitness", style = MaterialTheme.typography.titleMedium, color = White)
+
+                            DropdownSelector(
+                                listOf("Pushups", "Pullups", "Situps", "Jumping Jacks"),
+                                selectedExercise
+                            ) {
+                                selectedExercise = it
+                            }
+
+                            Row(horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier
+                                    .padding(top = 32.dp, bottom = 24.dp, start = 8.dp, end = 8.dp )
+                                    .fillMaxWidth()
+                            ) {
+                                IconButton(onClick = { navController.navigate("camera") },
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(42.dp)
+                                        .background(
+                                            color = GreenPrimary,
+                                            shape = RoundedCornerShape(10.dp)
+                                        )
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.lucide_camera),
+                                        contentDescription = "Camera",
+                                        tint = BlueDark
+                                    )
+                                }
+                                IconButton(onClick = { /* TODO Gallery */ },
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(42.dp)
+                                        .background(
+                                            color = GreenPrimary,
+                                            shape = RoundedCornerShape(10.dp)
+                                        )
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.photos),
+                                        contentDescription = "Photos",
+                                        tint = BlueDark
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+
                 // Training Card
                 item {
                     Card(
@@ -161,135 +260,40 @@ fun HomeScreen(
                                     .padding(top = 32.dp, bottom = 24.dp, start = 8.dp, end = 8.dp )
                                     .fillMaxWidth()
                             ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(24.dp)
-                                ){
-                                    IconButton(onClick = { /* TODO Camera */ },
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(
-                                                color = GreenPrimary,
-                                                shape = RoundedCornerShape(10.dp)
-                                            )
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.lucide_camera),
-                                            contentDescription = "Camera",
-                                            tint = BlueDark
-                                        )
-                                    }
-                                    IconButton(onClick = { /* TODO Gallery */ },
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(
-                                                color = GreenPrimary,
-                                                shape = RoundedCornerShape(10.dp)
-                                            )
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.photos),
-                                            contentDescription = "Photos",
-                                            tint = BlueDark
-                                        )
-                                    }
-                                }
 
-                                Button(
-                                    onClick = { onStartAnalysis("session_training") },
-                                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
-                                    modifier = Modifier.width(152.dp).height(45.dp).offset(y = (-4).dp),
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        "Start Analysis",
-                                        color = BlueDark,
-                                        style = TextStyle(
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 0.5.sp
+                                IconButton(onClick = { navController.navigate("camera") },
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(42.dp)
+                                        .background(
+                                            color = GreenPrimary,
+                                            shape = RoundedCornerShape(10.dp)
                                         )
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.lucide_camera),
+                                        contentDescription = "Camera",
+                                        tint = BlueDark
                                     )
                                 }
-                            }
-                        }
-                    }
-                }
-
-                // Fitness Card
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(start = 36.dp, end = 36.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = BlueDark),
-                        elevation = CardDefaults.cardElevation(8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text("Fitness", style = MaterialTheme.typography.titleMedium, color = White)
-
-                            DropdownSelector(
-                                listOf("Pushups", "Pullups", "Situps", "Jumping Jacks"),
-                                selectedExercise
-                            ) {
-                                selectedExercise = it
-                            }
-
-                            Row(horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier
-                                    .padding(top = 32.dp, bottom = 24.dp, start = 8.dp, end = 8.dp )
-                                    .fillMaxWidth()
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(24.dp)
-                                ){
-                                    IconButton(onClick = { /* TODO Camera */ },
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(
-                                                color = GreenPrimary,
-                                                shape = RoundedCornerShape(10.dp)
-                                            )
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.lucide_camera),
-                                            contentDescription = "Camera",
-                                            tint = BlueDark
+                                IconButton(onClick = { /* TODO Gallery */ },
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(42.dp)
+                                        .background(
+                                            color = GreenPrimary,
+                                            shape = RoundedCornerShape(10.dp)
                                         )
-                                    }
-                                    IconButton(onClick = { /* TODO Gallery */ },
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(
-                                                color = GreenPrimary,
-                                                shape = RoundedCornerShape(10.dp)
-                                            )
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.photos),
-                                            contentDescription = "Photos",
-                                            tint = BlueDark
-                                        )
-                                    }
-                                }
-
-                                Button(
-                                    onClick = { onStartAnalysis("session_training") },
-                                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
-                                    modifier = Modifier.width(152.dp).height(45.dp).offset(y = (-4).dp),
-                                    shape = RoundedCornerShape(10.dp)
                                 ) {
-                                    Text(
-                                        "Start Analysis",
-                                        color = BlueDark,
-                                        style = TextStyle(
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 0.5.sp
-                                        )
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.photos),
+                                        contentDescription = "Photos",
+                                        tint = BlueDark
                                     )
                                 }
+
+
+
                             }
                         }
                     }
