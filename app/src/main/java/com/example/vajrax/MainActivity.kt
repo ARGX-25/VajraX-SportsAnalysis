@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
                             var lastRecordedFile by remember { mutableStateOf<File?>(null) }
 
                             CameraPermissionWrapper(
+                                navController = navController,
                                 onBackClick = { navController.popBackStack() },
                                 onVideoRecorded = { file ->
                                     lastRecordedFile = file              // keep reference
@@ -138,7 +139,7 @@ class MainActivity : ComponentActivity() {
                             uploadResponse?.let { response ->
                                 val sessionId = response.session_id
                                 val file = lastRecordedFile             // get stored file
-                                if (!sessionId.isNullOrBlank()) {
+                                if (sessionId.isNotBlank()) {
                                     navController.navigate(
                                         "analysis/Pushups/$sessionId?videoPath=${Uri.encode(file?.absolutePath)}"
 

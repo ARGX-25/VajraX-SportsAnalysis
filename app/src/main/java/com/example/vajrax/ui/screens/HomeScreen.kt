@@ -4,7 +4,9 @@ import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +35,7 @@ import com.example.vajrax.ui.theme.BlueMedium
 import com.example.vajrax.ui.theme.GradientBlue
 import com.example.vajrax.ui.theme.GradientGreen
 import com.example.vajrax.ui.theme.GrayDark
+import com.example.vajrax.ui.theme.GrayLight
 import com.example.vajrax.ui.theme.GreenPrimary
 import com.example.vajrax.ui.theme.White
 import com.example.vajrax.viewmodel.VajraXViewModel
@@ -110,9 +113,12 @@ fun HomeScreen(
                             contentColor = Black
                         ),
                         shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.padding(end = 42.dp)
+                        modifier = Modifier.padding(end = 42.dp).height(32.dp)
                     ) {
-                        Text("History")
+                        Text(
+                            text = "History",
+                            fontSize = 12.sp
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -156,12 +162,23 @@ fun HomeScreen(
                             Text("Check Your Progress", style = MaterialTheme.typography.titleMedium, color = White)
                             Box(
                                 modifier = Modifier
+                                    .padding(24.dp)
                                     .fillMaxWidth()
                                     .height(120.dp)
-                                    .background(Color(0xFF0E1E25), RoundedCornerShape(12.dp)),
+                                    .border(
+                                        width = 0.05.dp,
+                                        color = GrayDark,
+                                        shape = RoundedCornerShape(10.dp)
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("📈 Chart preview (placeholder)", color = Color.Gray)
+                                Image(
+                                    //Static Placeholder image
+                                    painter = painterResource(id = R.drawable.demo_graph),
+                                    contentDescription = "Demo Static Graph",
+                                    modifier = Modifier.fillMaxSize().padding(16.dp)
+
+                                )
                             }
 
                         }

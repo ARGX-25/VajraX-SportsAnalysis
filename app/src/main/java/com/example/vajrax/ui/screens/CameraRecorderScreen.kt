@@ -50,7 +50,16 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import java.io.File
 import android.Manifest
+import android.net.Uri
 import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.vajrax.ui.theme.Black
 import com.google.accompanist.permissions.*
 
 
@@ -58,6 +67,7 @@ import com.google.accompanist.permissions.*
 @androidx.camera.core.ExperimentalGetImage
 @Composable
 fun CameraRecorderScreen(
+    navController: NavController,
     onBackClick: () -> Unit,
     onVideoRecorded: (File) -> Unit
 ) {
@@ -114,12 +124,37 @@ fun CameraRecorderScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Record Exercise", color = White) },
+                title = { Text(
+                    text = "Record",
+                    color = White,
+                    fontSize = 20.sp,                // ✅ change text size
+                    fontWeight = FontWeight.Bold     // ✅ change text weight
+                ) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(painter = painterResource(id = R.drawable.backarrow),
                             contentDescription = "Back",
                             tint = White
+                        )
+                    }
+                },
+                actions = {
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                "analysis/Pushups/123?videoPath=${Uri.encode("")}" // sample params
+                            )
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = GreenPrimary,
+                            contentColor = Black
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.padding(end = 42.dp).height(32.dp)
+                    ) {
+                        Text(
+                            text = "Analysis",
+                            fontSize = 12.sp
                         )
                     }
                 },
@@ -138,16 +173,6 @@ fun CameraRecorderScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            //Show filename in UI
-            lastRecordedFile?.let { file ->
-                Text(
-                    text = "Recorded: ${file.name}",
-                    color = White,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 16.dp)
-                )
-            }
 
             // Record button
             Button(
@@ -200,6 +225,7 @@ fun CameraRecorderScreen(
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun CameraPermissionWrapper(
+    navController: NavController,
     onBackClick: () -> Unit,
     onVideoRecorded: (File) -> Unit
 ) {
@@ -215,6 +241,7 @@ fun CameraPermissionWrapper(
         cameraPermission.status.isGranted -> {
             // ✅ Permission granted → show the camera screen
             CameraRecorderScreen(
+                navController = navController,
                 onBackClick = onBackClick,
                 onVideoRecorded = onVideoRecorded
             )

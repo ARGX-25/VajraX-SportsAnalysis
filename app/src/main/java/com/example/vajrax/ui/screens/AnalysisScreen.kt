@@ -2,6 +2,7 @@ package com.example.vajrax.ui.screens
 
 import android.widget.MediaController
 import android.widget.VideoView
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -82,7 +83,7 @@ fun AnalysisScreen(
                             .fillMaxWidth()
                             .height(200.dp),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = BlueDark),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
                         elevation = CardDefaults.cardElevation(8.dp)
                     ) {
                         if (!videoPath.isNullOrBlank()) {
@@ -90,7 +91,7 @@ fun AnalysisScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 factory = { ctx ->
                                     VideoView(ctx).apply {
-                                        setVideoURI(previewUri) //To play Video from Gallary
+                                        setVideoURI(previewUri) //To play Video from Gallery
                                         setMediaController(MediaController(ctx).also {
                                             it.setAnchorView(this)
                                         })
@@ -99,8 +100,21 @@ fun AnalysisScreen(
                                 }
                             )
                         } else {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                Text("📹 No video available", color = Color.Gray)
+                            Box(contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize()
+                                    .padding(16.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.demo_videoplayback),
+                                    contentDescription = "Demo Video Playback",
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Image(
+                                    painter = painterResource(R.drawable.demo_play_button),
+                                    contentDescription = "Demo Video Playback",
+                                    modifier = Modifier.size(42.dp).offset(y = (-8).dp )
+                                )
+
                             }
                         }
                     }
@@ -108,22 +122,13 @@ fun AnalysisScreen(
 
                 // Live Evaluation
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = BlueDark),
-                        elevation = CardDefaults.cardElevation(8.dp)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Live Evaluation", color = White, fontSize = 18.sp)
+                    Text("Live Evaluation", color = GrayLight, fontSize = 24.sp)
 
-                            Spacer(Modifier.height(12.dp))
-                            Text("Reps/Time: ${metrics?.count ?: 0}", color = White)
-                            Text("Elbow Angle: ${metrics?.elbow_angle ?: 0}", color = White)
-                            Text("Hip Angle: ${metrics?.hip_angle ?: 0}", color = White)
-                            Text("Feedback: ${metrics?.feedback ?: ""}", color = White)
-                        }
-                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("Reps/Time: ${metrics?.count ?: 0}", color = GrayLight)
+                    Text("Elbow Angle: ${metrics?.elbow_angle ?: 0}", color = GrayLight)
+                    Text("Hip Angle: ${metrics?.hip_angle ?: 0}", color = GrayLight)
+                    Text("Feedback: ${metrics?.feedback ?: ""}", color = GrayLight)
                 }
 
                 // Overall Performance (Radar Chart placeholder)
@@ -132,23 +137,31 @@ fun AnalysisScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = BlueDark),
-                        elevation = CardDefaults.cardElevation(8.dp)
+                        elevation = CardDefaults.cardElevation(8.dp),
+
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Overall Performance", color = White, fontSize = 18.sp)
+                            Text("Overall Performance", color = GrayLight, fontSize = 20.sp)
                             Spacer(Modifier.height(16.dp))
 
                             // TODO: Insert RadarChart Composable
                             Box(
                                 modifier = Modifier
                                     .size(200.dp)
-                                    .background(Color(0xFF0E1E25), RoundedCornerShape(100.dp)),
-                                contentAlignment = Alignment.Center
+                                    .offset(24.dp),
+                                contentAlignment = Alignment.Center,
+
                             ) {
-                                Text("Radar Chart", color = Color.Gray)
+                                Image(
+                                    //Static Placeholder image
+                                    painter = painterResource(id = R.drawable.demo_radar_graph),
+                                    contentDescription = "Demo Static Graph",
+                                    modifier = Modifier.fillMaxSize().padding(16.dp)
+
+                                )
                             }
                         }
                     }
@@ -163,10 +176,10 @@ fun AnalysisScreen(
                         elevation = CardDefaults.cardElevation(8.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("AI Insights", color = White, fontSize = 18.sp)
+                            Text("AI Insights", color = GrayLight, fontSize = 18.sp)
                             Spacer(Modifier.height(12.dp))
 
-                            Text(insights ?: "Waiting for insights...", color = White)
+                            Text(insights ?: "Waiting for insights...", color = GrayLight)
 
                             Spacer(Modifier.height(16.dp))
 
@@ -182,7 +195,8 @@ fun AnalysisScreen(
                                     unfocusedContainerColor = Color.Transparent,
                                     focusedIndicatorColor = GrayDark,
                                     unfocusedIndicatorColor = GrayDark
-                                )
+                                ),
+                                shape = RoundedCornerShape(40.dp)
                             )
 
                             Spacer(Modifier.height(8.dp))
